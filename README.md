@@ -2,6 +2,35 @@
 
 Neovim configuration built on [LazyVim](https://github.com/LazyVim/LazyVim) and [lazy.nvim](https://github.com/folke/lazy.nvim).
 
+## Customization
+
+- **Language Extras** (`lua/config/lazy.lua`) — none enabled in stock LazyVim:
+  - `lang.clangd`: C/C++ LSP (`clangd`) and `clangd_extensions.nvim`
+  - `lang.python`: Python LSP/linter (`pyright`, `ruff`) and virtualenv switcher (`venv-selector.nvim`)
+  - `lang.rust`: `rustaceanvim` and `Cargo.toml` crate management (`crates.nvim`)
+- **Colorscheme** (`lua/plugins/colorscheme.lua`, `lua/config/lazy.lua`)
+  - Replaces LazyVim's default opaque `tokyonight` with `catppuccin` (`transparent_background = true`), letting the terminal background show through (also prioritized first in `install.colorscheme`)
+- **Completion** (`lua/plugins/auto-completion.lua` — `saghen/blink.cmp`)
+  - Overrides `keymap.preset = "default"` (default: `Ctrl+Y` accepts, `Ctrl+P`/`Ctrl+N` navigates, and `Enter`/`Tab` do not confirm) to use standard IDE / VS Code-style keybindings:
+
+    | Key | Menu Open | Menu Closed |
+    | --- | --- | --- |
+    | `Up` / `Down` (Arrow keys) | Move to previous / next item | Normal cursor movement |
+    | `Enter` | Confirm selected item | Insert newline |
+    | `Tab` | Confirm selected item | Normal tab / indent |
+    | `Ctrl+Space` | Toggle documentation popup | Open completion menu |
+
+- **Command-line & Notifications** (`lua/plugins/noice.lua` — `folke/noice.nvim`)
+  - Adds `rcarriga/nvim-notify` for notification rendering
+  - Disables Noice LSP overrides (`lsp.progress`, `lsp.hover`, `lsp.signature` = `false`), reverting hover docs, signature help, and LSP progress to Neovim's native/default handlers instead of Noice popups
+  - Keeps bottom search (`bottom_search`), centered command palette (`command_palette`), and split redirection for long messages (`long_message_to_split`); leaves `inc_rename` and `lsp_doc_border` disabled
+- **Dashboard** (`lua/plugins/dashboard.lua` — `snacks.nvim`)
+  - Replaces LazyVim's default startup logo with a custom `OMONGVIM` ASCII banner (`dashboard.preset.header`)
+- **Mason Formatters** (`lua/plugins/mason.lua` — `mason-org/mason.nvim`)
+  - Appends `clang-format`, `yamlfix`, and `yamlfmt` to `ensure_installed` for automatic C/C++ and YAML formatter installation on startup
+- **Editor Options** (`lua/config/options.lua`)
+  - Explicitly sets `timeoutlen = 300` (mapped key sequence timeout, vs. Neovim default `1000ms`) and `updatetime = 200` (`CursorHold` trigger and swap write interval, vs. Neovim default `4000ms`)
+
 ## Prerequisites
 
 - **Required**: Neovim (`>= 0.11`), `git`
@@ -33,48 +62,12 @@ cd nvim-config
 - Checks for required and recommended CLI tools
 - `--restore`: runs `nvim --headless "+Lazy! restore" +qa` to sync plugins to `lazy-lock.json` (manual equivalent: `:Lazy restore`)
 
-## Configuration
-
-### Core (`init.lua`, `lua/config/`)
+## Core & Supporting Files
 
 - `init.lua`: entry point loading `config.lazy`
-- `lua/config/lazy.lua`
-  - Bootstraps `lazy.nvim` (`stable` branch, `--filter=blob:none`) into `stdpath("data")/lazy/lazy.nvim` and prepends it to `runtimepath` (`rtp`)
-  - Spec load order: `LazyVim/LazyVim` -> Language Extras -> `lua/plugins/`
-  - Language Extras (`lazyvim.plugins.extras.*`):
-    - `lang.clangd`: C/C++ (`clangd`, `clangd_extensions.nvim`)
-    - `lang.python`: Python (`pyright`, `ruff`, `venv-selector.nvim`)
-    - `lang.rust`: Rust (`rustaceanvim`, `crates.nvim`)
-  - Defaults: `defaults.lazy = false`, `defaults.version = false` (tracks latest commits), `install.colorscheme = { "catppuccin", "tokyonight", "habamax" }`
-  - Update checker: `checker.enabled = true`, `checker.notify = false`
-  - Disabled built-in `rtp` plugins (`disabled_plugins`): `gzip`, `tarPlugin`, `tohtml`, `tutor`, `zipPlugin`
-- `lua/config/options.lua`
-  - `vim.opt.timeoutlen = 300` (mapped key sequence timeout, ms)
-  - `vim.opt.updatetime = 200` (`CursorHold` trigger and swap file write interval, ms)
-- `lua/config/keymaps.lua`, `lua/config/autocmds.lua`: no custom overrides (loaded on `VeryLazy`)
-
-### Plugins (`lua/plugins/`)
-
-- `colorscheme.lua`: `catppuccin/nvim` (`transparent_background = true`), sets `LazyVim` `colorscheme = "catppuccin"`
-- `auto-completion.lua`: `saghen/blink.cmp` (`keymap.preset = "default"` with custom keymaps)
-
-  | Key | Action |
-  | --- | --- |
-  | `<Up>` | `select_prev`, `fallback` |
-  | `<Down>` | `select_next`, `fallback` |
-  | `<CR>`, `<Tab>` | `accept`, `fallback` |
-  | `<C-space>` | `show`, `show_documentation`, `hide_documentation` |
-
-- `noice.lua`: `folke/noice.nvim` (dependency: `rcarriga/nvim-notify`)
-  - Enabled `presets`: `bottom_search`, `command_palette`, `long_message_to_split`
-  - Disabled `presets`: `inc_rename`, `lsp_doc_border`
-  - Disabled LSP UI (`enabled = false`): `lsp.progress`, `lsp.hover`, `lsp.signature`
-- `dashboard.lua`: sets custom `OMONGVIM` ASCII art in `snacks.nvim` `dashboard.preset.header`
-- `mason.lua`: registers `clang-format`, `yamlfix`, and `yamlfmt` in `mason-org/mason.nvim` `ensure_installed` (auto-installed on Neovim startup)
-
-### Other Files
-
-- `lazy-lock.json`: plugin lockfile pinning 37 plugin branches and commit hashes
+- `lua/config/lazy.lua`: bootstraps `lazy.nvim` (`stable`, `--filter=blob:none`) into `stdpath("data")/lazy/lazy.nvim` and prepends it to `runtimepath` (`rtp`); loads specs in order `LazyVim/LazyVim` -> Language Extras -> `lua/plugins/`; retains LazyVim starter defaults (`defaults.lazy = false`, `defaults.version = false`, silent update `checker`, disabled built-in `rtp` plugins `gzip`, `tarPlugin`, `tohtml`, `tutor`, `zipPlugin`)
+- `lua/config/keymaps.lua`, `lua/config/autocmds.lua`: no custom overrides (LazyVim defaults loaded on `VeryLazy`)
+- `lazy-lock.json`: lockfile pinning 37 plugin branches and commit hashes
 - `lazyvim.json`: LazyVim version (`8`) and `NEWS.md` metadata
 - `.neoconf.json`: enables `neodev` (`library.enabled`, `library.plugins`) and `lua_ls`
 - `stylua.toml`: StyLua formatting rules (`indent_type = "Spaces"`, `indent_width = 2`, `column_width = 120`)
