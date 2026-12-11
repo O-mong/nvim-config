@@ -1,0 +1,12 @@
+return {
+  {
+    "mason-org/mason.nvim",
+    opts = {
+      ensure_installed = {
+        "clang-format",
+        "yamlfix",
+        "yamlfmt",
+      },
+    },
+  },
+}

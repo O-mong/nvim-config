@@ -1,0 +1,17 @@
+tt.*
+.tests
+doc/tags
+debug
+.repro
+foo.*
+*.log
+data
+
+# Editor & OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Machine-specific local overrides (optional)
+lua/config/local.lua
