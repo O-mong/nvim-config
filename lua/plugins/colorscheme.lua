@@ -2,14 +2,11 @@ return {
   {
     "catppuccin/nvim",
     name = "catppuccin",
-    opts = {
-      transparent_background = true,
-    },
-  },
-  {
-    "LazyVim/LazyVim",
-    opts = {
-      colorscheme = "catppuccin",
-    },
+    lazy = false,
+    priority = 1000,
+    config = function()
+      require("catppuccin").setup({ transparent_background = true })
+      vim.cmd.colorscheme("catppuccin")
+    end,
   },
 }
